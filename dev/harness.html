@@ -1,0 +1,24 @@
+<!doctype html><meta charset="utf-8"><title>penalty-3d harness</title>
+<style>body{margin:0;background:#222;color:#eee;font:13px system-ui}iframe{width:1280px;height:720px;border:0;display:block}#log{white-space:pre-wrap;padding:6px;height:70px;overflow:auto}</style>
+<iframe id="f" sandbox="allow-scripts" src="../dist/penalty-3d.html"></iframe><div id="log"></div>
+<script>
+// A stand-in for the JULY page: answers ready with camera.init, and lets a test send speech, body and hand frames. Open it from the file system or any static server.
+var Q=[{id:'1',type:'single',html:'<p>Thủ đô của Việt Nam là gì?</p>',answer:'A',choices:[{key:'A',html:'Hà Nội',text:'Hà Nội'},{key:'B',html:'Huế',text:'Huế'},{key:'C',html:'Đà Nẵng',text:'Đà Nẵng'},{key:'D',html:'Cần Thơ',text:'Cần Thơ'}]},
+{id:'2',type:'single',html:'<p>2 + 2 = ?</p>',answer:'B',choices:[{key:'A',html:'3',text:'3'},{key:'B',html:'4',text:'4'},{key:'C',html:'5',text:'5'},{key:'D',html:'6',text:'6'},{key:'E',html:'7',text:'7'},{key:'F',html:'8',text:'8'}]},
+{id:'3',type:'truefalse',html:'<p>Trái Đất quay quanh Mặt Trời.</p>',answer:'T',choices:[]},
+{id:'4',type:'single',html:'<p>Số nào lớn nhất?</p>',answer:'C',choices:[{key:'A',html:'1',text:'1'},{key:'B',html:'2',text:'2'},{key:'C',html:'3',text:'3'}]}];
+var f=document.getElementById('f'),log=document.getElementById('log'); var q=new URLSearchParams(location.search);
+window.__got=[];
+window.addEventListener('message',function(e){if(e.source!==f.contentWindow)return;window.__got.push(e.data);log.textContent+=JSON.stringify(e.data)+'\n';log.scrollTop=1e9;if(e.data&&e.data.type==='ready')init();});
+function init(opts){f.contentWindow.postMessage({type:'camera.init',locale:q.get('lang')||'vi',mode:q.get('mode')||'play',content:Q,options:opts||JSON.parse(q.get('opts')||'{}'),services:{camera:true}},'*');}
+function send(m){f.contentWindow.postMessage(m,'*');}
+window.host={init:init,send:send,status:function(s){send({type:'vision.status',state:s});},
+ speech:function(text,final){send({type:'camera.speech',text:text,final:final!==false,available:true});},
+ // a body in the camera's frame (not mirrored). arms: screen-side offsets in shoulder widths [dx,dy] per arm; shift: the body moved right on screen.
+ body:function(o){o=o||{};var l=o.left||[0.3,1.2],r=o.right||[-0.3,1.2],sw=0.2,cx=0.5-(o.shift||0),cy=0.4,lm=[];for(var i=0;i<33;i++)lm.push({x:0.5,y:0.5,z:0,visibility:0.9});
+  lm[0]={x:cx,y:0.25,z:0,visibility:1};lm[11]={x:cx+sw/2,y:cy,z:0,visibility:1};lm[12]={x:cx-sw/2,y:cy,z:0,visibility:1};
+  lm[13]={x:cx+sw/2,y:cy+0.1,z:0,visibility:1};lm[14]={x:cx-sw/2,y:cy+0.1,z:0,visibility:1};
+  lm[15]={x:cx-l[0]*sw,y:cy+l[1]*sw,z:0,visibility:1};lm[16]={x:cx-r[0]*sw,y:cy+r[1]*sw,z:0,visibility:1};lm[23]={x:cx+0.07,y:0.65,z:0,visibility:1};lm[24]={x:cx-0.07,y:0.65,z:0,visibility:1};
+  send({type:'vision.frame',at:Date.now(),width:640,height:480,poses:[lm],hands:[]});},
+ hand:function(x,open){var lm=[];for(var i=0;i<21;i++)lm.push({x:x,y:0.5,z:0});lm[0]={x:x,y:0.6,z:0};[5,9,13,17].forEach(function(i,j){lm[i]={x:x+(j-1.5)*0.02,y:0.5,z:0}});[8,12,16,20].forEach(function(i,j){lm[i]={x:x+(j-1.5)*0.02,y:open?0.4:0.54,z:0}});send({type:'vision.frame',at:Date.now(),width:640,height:480,poses:[],hands:[lm]});}};
+</script>
