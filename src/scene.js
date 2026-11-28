@@ -243,7 +243,7 @@ export function createStage(host) {
     let sp = POSES.focus(now); let sx = start.x; let sz = start.z; let sry = face({ position: { x: start.x, z: start.z } }, 0, 0); const sy = 0;
     let kp = POSES.ready(now); let kx = 0; let kz = KEEP_Z; let ky = 0; let krz = 0; let kry = 0; let rx = 4.2; let rz = 6; let carry = false; let place = null;
     let rp = POSES.stand(now); let rry = face(ref.root, 0, SPOT_Z);
-    const wantLive = st.mode !== 'shooter' && st.live >= 0 && phase === 'ask';
+    const wantLive = st.mode === 'keeper' && st.live >= 0 && phase === 'ask';
     const tz = wantLive ? cellWorld(lay, st.live) : null;
     keepLive.x = lerp(keepLive.x, tz ? clamp(tz.x / (GOAL_W / 2), -1, 1) : 0, 1 - Math.exp(-dt * 10));
     keepLive.lift = lerp(keepLive.lift, tz && lay.rows === 2 && tz.y > GOAL_H / 2 ? 1 : 0, 1 - Math.exp(-dt * 10));
@@ -341,12 +341,12 @@ export function createStage(host) {
       if (phase === 'intro') o = 0;
       else if (phase === 'ask') {
         if (st.hot === i) { c = 0xffd166; o = 0.5; }
-        else if (st.mode !== 'shooter' && st.live === i) { c = 0x4dabf7; o = 0.28 + st.fill * 0.35; }
+        else if (st.live === i) { c = 0x4dabf7; o = 0.28 + st.fill * 0.35; }
         else o = 0.06;
       } else if (resultShow) {
         if (i === k.correct) { c = 0x2ecc71; o = 0.42; }
         else if (i === k.shotZone && k.shotZone !== k.correct) { c = 0xef476f; o = 0.42; }
-        else if (i === k.keeperZone && st.mode !== 'shooter') { c = 0x4dabf7; o = 0.3; }
+        else if (i === k.keeperZone && st.mode === 'keeper') { c = 0x4dabf7; o = 0.3; }
         else o = 0.04;
       } else o = 0.06;
       zz.mesh.material.color.setHex(c); zz.mesh.material.opacity = o;

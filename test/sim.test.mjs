@@ -9,8 +9,9 @@ const qs = [q('1', 'B'), q('2', 'C'), q('3', 'A')];
 
 test('options: defaults for anything unusable', () => {
   const o = readOptions({ mode: 'x', rounds: 99, seconds: 1, lang: 'fr', striker: 'zz', orbit: 'yes', nameA: '  ' });
-  assert.equal(o.mode, DEFAULTS.mode); assert.equal(o.rounds, 20); assert.equal(o.seconds, 6); assert.equal(o.lang, 'auto');
-  assert.equal(o.striker, 'cr'); assert.equal(o.orbit, true); assert.equal(o.nameA, DEFAULTS.nameA);
+  assert.equal(o.mode, DEFAULTS.mode); assert.equal(o.rounds, 20); assert.equal(o.seconds, 6);
+  assert.equal(o.striker, 'cr'); assert.equal(o.nameA, DEFAULTS.nameA);
+  assert.equal('lang' in o, false, 'no voice'); assert.equal('orbit' in o, false, 'no hand steering');
   assert.equal(readOptions(null).rounds, 5);
   assert.equal(readOptions({ nameB: 'x'.repeat(40) }).nameB.length, 16);
 });
@@ -55,14 +56,14 @@ test('keeper: a lock needs the minimum time first', () => {
   assert.equal(g.phase, 'ask'); run(g, T.MIN_ASK); assert.equal(g.phase, 'flight');
 });
 
-test('duel: teams alternate; a goal needs the right answer and a keeper elsewhere', () => {
+test('duel: teams alternate; the computer keeper never covers the right answer, a wrong answer is saved', () => {
   const g = createGame(qs, { mode: 'duel', rounds: 2 }); start(g);
   assert.equal(g.kicks, 4); assert.equal(g.kick.shooter, 0); assert.equal(g.kick.keeper, 1);
-  setKeeper(g, 3); choose(g, 1); assert.equal(g.kick.outcome, 'goal'); run(g, T.FLIGHT + T.GOAL + 0.2);
+  setKeeper(g, 3); choose(g, 1); assert.equal(g.kick.outcome, 'goal'); assert.notEqual(g.kick.keeperZone, 1, 'the body does not move the keeper'); run(g, T.FLIGHT + T.GOAL + 0.2);
   assert.deepEqual(g.scores, [1, 0]); assert.equal(g.kick.shooter, 1);
-  setKeeper(g, 2); choose(g, 2); assert.equal(g.kick.outcome, 'saved'); assert.equal(g.kick.reason, 'blocked', 'the keeper guessed the answer');
+  choose(g, 3); assert.equal(g.kick.outcome, 'saved'); assert.equal(g.kick.reason, 'wrong'); assert.equal(g.kick.right, false);
   run(g, T.FLIGHT + T.SAVE + 0.2); assert.deepEqual(g.scores, [1, 0]);
-  setKeeper(g, 0); choose(g, 3); assert.equal(g.kick.outcome, 'saved'); assert.equal(g.kick.reason, 'wrong'); assert.equal(g.kick.right, false);
+  choose(g, 1); assert.equal(g.kick.reason, 'wrong');
   run(g, T.FLIGHT + T.SAVE + 0.2);
   choose(g, 1); run(g, T.FLIGHT + T.GOAL + 3);
   assert.equal(g.phase, 'over'); assert.deepEqual(g.scores, [1, 1]); assert.equal(g.winner, -1);
@@ -72,6 +73,24 @@ test('duel: a winner', () => {
   const g = createGame([q('1', 'A')], { mode: 'duel', rounds: 1 }); start(g);
   choose(g, 0); run(g, T.FLIGHT + T.GOAL + 0.2); choose(g, 2); run(g, T.FLIGHT + T.SAVE + 4);
   assert.equal(g.phase, 'over'); assert.equal(g.winner, 0);
+});
+
+test('shooter: holding a pose over a zone picks that answer; wandering never picks; no body at the end is a miss', () => {
+  const g = createGame(qs, { mode: 'shooter', rounds: 2, seconds: 8 }); start(g);
+  setKeeper(g, 0); run(g, 0.6); setKeeper(g, 2); run(g, 0.6); setKeeper(g, 0); run(g, 0.6);
+  assert.equal(g.phase, 'ask', 'a wandering pose never locks'); assert.equal(holdFill(g) > 0, true);
+  setKeeper(g, 1); run(g, T.HOLD + 0.1);
+  assert.equal(g.phase, 'flight'); assert.equal(g.kick.shotZone, 1); assert.equal(g.kick.outcome, 'goal'); assert.equal(g.kick.reason, 'hold');
+  run(g, T.FLIGHT + T.GOAL + 0.2);
+  setKeeper(g, -1); run(g, 8.1); assert.equal(g.kick.outcome, 'miss'); assert.equal(g.kick.reason, 'timeout');
+});
+test('shooter: a held pose on a zone that does not exist picks nothing', () => {
+  const g = createGame([q('1', 'A', 2)], { mode: 'shooter', rounds: 1, seconds: 8 }); start(g);
+  setKeeper(g, 5); run(g, 3); assert.equal(g.phase, 'ask');
+});
+test('duel: the shooting team picks by pose too', () => {
+  const g = createGame(qs, { mode: 'duel', rounds: 1 }); start(g);
+  setKeeper(g, 1); run(g, T.MIN_ASK + 0.1); assert.equal(g.phase, 'flight'); assert.equal(g.kick.outcome, 'goal');
 });
 
 test('few questions repeat; none ends at once; 2 answers (true/false) work', () => {

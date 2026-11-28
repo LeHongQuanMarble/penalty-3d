@@ -1,12 +1,11 @@
 // The rules of the penalty game, with no DOM and no 3D. One kick = one question; the goal is cut into one zone per answer.
 //   keeper:  the computer kicks at the RIGHT answer's zone; the student works out which one and strikes the pose to dive there. Same zone = saved.
-//   shooter: the student says an answer to aim. The right zone is a goal; any other zone the (computer) keeper saves.
-//   duel:    two teams share the camera and the microphone, taking turns: one says an answer, the other dives. A goal needs the right answer AND a keeper who is elsewhere.
+//   shooter: the student strikes the pose of an answer and holds it to aim. The right zone is a goal; any other zone the (computer) keeper saves.
+//   duel:    two teams share the camera, taking turns to shoot the same way against the computer keeper. The camera is the only input.
 import { byId, KIT_IDS } from './characters.js';
 
 export const MODES = ['keeper', 'shooter', 'duel'];
-export const LANGS = ['auto', 'vi-VN', 'en-US'];
-export const DEFAULTS = { mode: 'keeper', rounds: 5, seconds: 15, lang: 'auto', striker: 'cr', keeper: 'ms', kit: 'green', orbit: true, intro: true, replay: true, nameA: 'Đội A', nameB: 'Đội B' };
+export const DEFAULTS = { mode: 'keeper', rounds: 5, seconds: 15, striker: 'cr', keeper: 'ms', kit: 'green', intro: true, replay: true, nameA: 'Đội A', nameB: 'Đội B' };
 export const T = { REPLAY: 5.3, INTRO: 3.4, INTRO_FIRST: 5.4, OPEN: 1.8, MIN_ASK: 1.6, HOLD: 0.9, FLIGHT: 1.1, GOAL: 3.4, SAVE: 3.2, MISS: 2.6 };
 
 const clamp = (n, lo, hi) => Math.min(hi, Math.max(lo, n));
@@ -20,10 +19,8 @@ export function readOptions(o) {
     mode: MODES.includes(x.mode) ? x.mode : DEFAULTS.mode,
     rounds: num(x.rounds, DEFAULTS.rounds, 1, 20),
     seconds: num(x.seconds, DEFAULTS.seconds, 6, 40),
-    lang: LANGS.includes(x.lang) ? x.lang : DEFAULTS.lang,
     striker: byId(x.striker, 0).id, keeper: byId(x.keeper, 1).id,
     kit: KIT_IDS.includes(x.kit) ? x.kit : DEFAULTS.kit,
-    orbit: typeof x.orbit === 'boolean' ? x.orbit : DEFAULTS.orbit,
     intro: typeof x.intro === 'boolean' ? x.intro : DEFAULTS.intro,
     replay: typeof x.replay === 'boolean' ? x.replay : DEFAULTS.replay,
     nameA: name(x.nameA, DEFAULTS.nameA), nameB: name(x.nameB, DEFAULTS.nameB),
@@ -57,7 +54,7 @@ export function start(g) {
 /** The keeper's zone now, from the body (-1: no body seen). Only matters while a question is open. */
 export function setKeeper(g, zone) { g.live = Number.isInteger(zone) ? zone : -1; }
 
-/** The student (or the shooting team) said answer `idx`. Only while a question is open, only in the modes that shoot, only a zone that exists. */
+/** The student (or the shooting team) locked answer `idx`. Only while a question is open, only in the modes that shoot, only a zone that exists. */
 export function choose(g, idx) {
   const k = g.kick;
   if (g.phase !== 'ask' || !k || g.mode === 'keeper' || !Number.isInteger(idx) || idx < 0 || idx >= k.n) return false;
@@ -73,12 +70,12 @@ function fire(g, shot, why) {
     k.right = z === k.correct; k.outcome = k.right ? 'saved' : 'goal'; k.reason = z === null ? 'timeout' : why;
   } else {
     k.shotZone = shot;
-    k.keeperZone = g.mode === 'duel' ? (g.live >= 0 && g.live < k.n ? g.live : null) : shot;
+    k.keeperZone = shot;
     if (shot === null) { k.outcome = 'miss'; k.reason = 'timeout'; }
-    else if (shot !== k.correct) { k.outcome = 'saved'; k.reason = 'wrong'; if (g.mode === 'duel') k.keeperZone = shot; }
+    else if (shot !== k.correct) { k.outcome = 'saved'; k.reason = 'wrong'; }
     else {
-      k.right = true; k.outcome = g.mode === 'duel' && k.keeperZone === k.correct ? 'saved' : 'goal'; k.reason = k.outcome === 'saved' ? 'blocked' : why;
-      if (g.mode === 'shooter') k.keeperZone = (shot + 1 + (g.k % Math.max(1, k.n - 1))) % k.n; // the computer keeper guesses another zone
+      k.right = true; k.outcome = 'goal'; k.reason = why;
+      k.keeperZone = (shot + 1 + (g.k % Math.max(1, k.n - 1))) % k.n; // the computer keeper guesses another zone
     }
   }
   g.phase = 'flight'; g.t = 0;
@@ -124,11 +121,11 @@ export function step(g, dt) {
     if (g.t >= g.kick.introLen) skipIntro(g);
   } else if (g.phase === 'ask') {
     g.t += dt;
-    if (g.mode === 'keeper') {
-      if (g.live >= 0 && g.live === g.hold.zone) g.hold.t += dt; else g.hold = { zone: g.live, t: 0 };
-      if (g.t >= T.MIN_ASK && g.hold.zone >= 0 && g.hold.t >= T.HOLD) fire(g, g.hold.zone, 'hold');
-      else if (g.t >= g.opts.seconds) fire(g, g.live >= 0 && g.live < g.kick.n ? g.live : null, 'timeout');
-    } else if (g.t >= g.opts.seconds) fire(g, null, 'timeout');
+    // every mode is played with the body: a pose held over a zone locks it
+    const zone = g.live >= 0 && g.live < g.kick.n ? g.live : -1;
+    if (zone >= 0 && zone === g.hold.zone) g.hold.t += dt; else g.hold = { zone, t: 0 };
+    if (g.t >= T.MIN_ASK && g.hold.zone >= 0 && g.hold.t >= T.HOLD) fire(g, g.hold.zone, 'hold');
+    else if (g.t >= g.opts.seconds) fire(g, g.mode === 'keeper' && zone >= 0 ? zone : null, 'timeout');
   } else if (g.phase === 'flight') {
     g.t += dt; if (g.t >= T.FLIGHT) land(g);
   } else if (g.phase === 'result') {
@@ -141,7 +138,7 @@ export function step(g, dt) {
 }
 
 /** How much of the keeper's hold has filled, 0 to 1 (the ring on the zone). */
-export function holdFill(g) { return g.phase === 'ask' && g.mode === 'keeper' && g.hold.zone >= 0 ? clamp(g.hold.t / T.HOLD, 0, 1) : 0; }
+export function holdFill(g) { return g.phase === 'ask' && g.hold.zone >= 0 ? clamp(g.hold.t / T.HOLD, 0, 1) : 0; }
 
 export function summary(g) { return { correct: g.right, total: g.kicks }; }
 

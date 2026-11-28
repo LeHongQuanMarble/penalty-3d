@@ -15,7 +15,7 @@ test('one valid jl-camera block: a camera player with a Bộ đề and one model
   assert.ok(m.inputs.length >= 2 && m.inputs.length <= 20, 'the model needs inputs to map onto');
   assert.deepEqual(m.inputs.map((i) => i.key), ['A', 'B', 'C', 'D', 'E', 'F']); assert.ok(m.inputs.every((i) => i.label.length >= 1 && i.label.length <= 40));
   assert.deepEqual(m.inputs.filter((i) => i.required).map((i) => i.key), ['A', 'B']);
-  assert.deepEqual(m.kinds, ['pose', 'image', 'audio', 'hands']); assert.equal(m.questions, 'exam');
+  assert.deepEqual(m.kinds, ['pose', 'image']); assert.equal(m.questions, 'exam');
   assert.equal(m.content, undefined); assert.equal(m.camera, undefined, 'not a game player');
   assert.ok(m.questionTypes.every((k) => ['single', 'truefalse'].includes(k)));
   assert.ok(html.length < 2 * 1024 * 1024, 'under the 2 MB limit');
@@ -44,22 +44,21 @@ test('playable: single and true/false with 2 to 6 answers and a real answer key'
   assert.deepEqual(tf[0].choices.map((c) => c.key), ['T', 'F']);
 });
 
-test('bridge: ready, init with questions and inputs, the model, hands and speech in; the commands out; strangers ignored', () => {
-  const f = fakeWin(); const got = { init: [], sp: [], r: [], e: 0, fr: [], st: [], h: [] };
-  const b = connect(f.win, { onInit: (i) => got.init.push(i), onSpeech: (s) => got.sp.push(s), onResult: (k, c) => got.r.push([k, c]), onEmpty: () => got.e++, onFrame: (s) => got.fr.push(s), onStatus: (s) => got.st.push(s), onHand: (h, a) => got.h.push([h, a]) });
+test('bridge: ready, init with questions and inputs, the model in; the commands out; strangers ignored', () => {
+  const f = fakeWin(); const got = { init: [], r: [], e: 0, fr: [], st: [] };
+  const b = connect(f.win, { onInit: (i) => got.init.push(i), onResult: (k, c) => got.r.push([k, c]), onEmpty: () => got.e++, onFrame: (s) => got.fr.push(s), onStatus: (s) => got.st.push(s) });
   assert.deepEqual(f.sent, [{ type: 'ready' }]);
   f.emit({ type: 'camera.init', locale: 'en', inputs: [{ key: 'A' }], questions: [q('B', 4), { id: 'x', type: 'text' }] });
   assert.equal(got.init[0].locale, 'en'); assert.equal(got.init[0].questions.length, 1); assert.equal(got.init[0].skipped, 1); assert.equal(got.init[0].inputs.length, 1); assert.equal(got.init[0].mode, 'play');
-  f.emit({ type: 'camera.speech', text: 'hello', final: false, available: true }); assert.deepEqual(got.sp[0], { text: 'hello', final: false, available: true, error: '' });
   f.emit({ type: 'camera.result', input: 'C', confidence: 0.9 }); assert.deepEqual(got.r, [['C', 0.9]]);
   f.emit({ type: 'camera.empty' }); assert.equal(got.e, 1);
   f.emit({ type: 'camera.frame', scores: { A: 0.2, B: 0.8 } }); assert.deepEqual(got.fr[0], { A: 0.2, B: 0.8 });
   f.emit({ type: 'camera.status', state: 'ready' }); assert.deepEqual(got.st, ['ready']);
-  f.emit({ type: 'camera.hand', hands: [[{ x: 0.1, y: 0.2 }]], available: true }); assert.equal(got.h[0][0].length, 1); assert.equal(got.h[0][1], true);
-  f.emit({ type: 'camera.hand', hands: [], available: false }); assert.equal(got.h[1][1], false);
-  f.emit({ type: 'camera.speech', text: 'spoof' }, {}); f.emit({ type: 'camera.result', input: 'A' }, {});
-  assert.equal(got.sp.length, 1); assert.equal(got.r.length, 1);
-  b.listen(true, 'vi-VN'); b.listen(false); b.askHands(true); b.askHands(false); b.saveOptions({ a: 1 }); b.finish({ correct: 1, total: 2 }); b.finish({ correct: 9, total: 9 });
-  assert.deepEqual(f.sent.slice(1), [{ type: 'speech', on: true, lang: 'vi-VN' }, { type: 'speech', on: false }, { type: 'hands', on: true }, { type: 'hands', on: false }, { type: 'options.change', options: { a: 1 } }, { type: 'finish', correct: 1, total: 2 }]);
+  // the camera is the only input: voice and hand messages are ignored, and the game never asks for them
+  f.emit({ type: 'camera.speech', text: 'hello', final: true, available: true }); f.emit({ type: 'camera.hand', hands: [[{ x: 0.1, y: 0.2 }]], available: true });
+  f.emit({ type: 'camera.result', input: 'A' }, {});
+  assert.equal(got.r.length, 1); assert.equal(b.listen, undefined); assert.equal(b.askHands, undefined);
+  b.saveOptions({ a: 1 }); b.finish({ correct: 1, total: 2 }); b.finish({ correct: 9, total: 9 });
+  assert.deepEqual(f.sent.slice(1), [{ type: 'options.change', options: { a: 1 } }, { type: 'finish', correct: 1, total: 2 }]);
   b.again(); b.finish({ correct: 2, total: 2 }); assert.equal(f.sent.at(-1).correct, 2);
 });

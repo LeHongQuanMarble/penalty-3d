@@ -1,45 +1,43 @@
 // The game's screens as DOM over the 3D canvas: score, question, answer tiles on the goal, verdict, start and end cards, teacher settings.
 import { CHARACTERS, KIT_IDS, KEEPER_KITS, byId } from './characters.js';
-import { MODES, LANGS, T } from './sim.js';
+import { MODES, T } from './sim.js';
 
 export const STR = {
   vi: {
     title: 'Sút Penalty 3D', sub: 'Trả lời đúng để ghi bàn và cản phá!',
     keeper: 'Thủ môn', shooter: 'Người sút', duel: 'Đối đầu',
     keeperHow: 'Tạo dáng bằng cơ thể để bay người vào đúng ô đáp án. Giơ tay cao: hàng trên · hạ tay: hàng dưới · nghiêng người: trái / phải. Giữ yên một chút để chốt.',
-    shooterHow: 'Đọc to đáp án để chọn hướng sút. Đúng ô thì vào lưới, sai ô thì thủ môn bắt được. Xòe bàn tay để xoay góc nhìn, nắm tay để giữ lại.',
-    duelHow: 'Hai đội thay phiên: một bên đọc đáp án để sút, bên kia tạo dáng để cản. Sút đúng đáp án mà thủ môn không bay vào ô đó thì mới vào!',
+    shooterHow: 'Tạo dáng bằng cơ thể ở đúng ô đáp án để chọn hướng sút, giữ yên một chút để chốt. Đúng ô thì vào lưới, sai ô thì thủ môn bắt được.',
+    duelHow: 'Hai đội thay phiên nhau sút: tạo dáng ở ô đáp án rồi giữ yên để chốt. Đúng ô thì vào lưới, sai ô thì thủ môn bắt được!',
     striker: 'Cầu thủ sút', keeperPick: 'Thủ môn', kit: 'Áo thủ môn', start: 'Vào sân', again: 'Chơi lại', q: 'Câu', round: 'Lượt',
     save: 'CẢN PHÁ!', goal: 'VÀO!', conceded: 'BÀN THUA', miss: 'HẾT GIỜ', blocked: 'BỊ CHẶN!', saved: 'BỊ BẮT!', rightWas: 'Đáp án đúng',
     saves: 'Cản phá', goals: 'Bàn thắng', score: 'Đúng', win: 'Chiến thắng!', draw: 'Hòa nhau!', done: 'Hết trận!',
     noq: 'Chưa có câu hỏi để chơi.', skipped: 'câu bị bỏ qua (chưa chơi được)',
-    listening: 'Đang nghe… hãy đọc đáp án', heard: 'Nghe được', micOff: 'Micro không dùng được: bấm vào ô đáp án',
-    camOn: 'Camera đang theo dõi bạn', camWait: 'Đang bật camera…', camOff: 'Không có camera: dùng phím mũi tên hoặc rê chuột',
+    camOn: 'Camera đang theo dõi bạn', camWait: 'Đang bật camera…', camOff: 'Chưa có camera: hãy cho phép dùng camera để chơi', camStart: 'Trận đấu tự bắt đầu khi camera sẵn sàng', camFull: 'Hết trận! Camera đã ghi nhận kết quả.',
     standBack: 'Đứng lùi ra để thấy nửa người trên', hold: 'Giữ yên để chốt',
-    teamA: 'Đội A', teamB: 'Đội B', settings: 'Cài đặt', mode: 'Chế độ', rounds: 'Số lượt', time: 'Thời gian mỗi câu', lang: 'Giọng nói', auto: 'Theo lớp',
-    orbit: 'Xoay góc nhìn bằng tay', on: 'Bật', off: 'Tắt', names: 'Tên đội', sound: 'Âm thanh', kitName: { green: 'Xanh', orange: 'Cam', purple: 'Tím', pink: 'Hồng' },
+    teamA: 'Đội A', teamB: 'Đội B', settings: 'Cài đặt', mode: 'Chế độ', rounds: 'Số lượt', time: 'Thời gian mỗi câu',
+    on: 'Bật', off: 'Tắt', names: 'Tên đội', sound: 'Âm thanh', kitName: { green: 'Xanh', orange: 'Cam', purple: 'Tím', pink: 'Hồng' },
     replay: 'HIGHLIGHT', replayTag: 'PHÁT LẠI', slowmo: 'Quay chậm', goalOf: 'Bàn thắng của', saveOf: 'Pha cứu thua của', replayOpt: 'Phát lại bàn thắng',
-    intro: 'Cảnh dẫn trước khi sút', welcome: 'Chào mừng đến sân vận động JULY', shootout: 'Loạt sút luân lưu', keeperSet: 'Thủ môn sẵn sàng trên vạch gôn', takerSet: 'Đặt bóng lên chấm phạt đền, cách khung thành 11 m', refSet: 'Trọng tài chuẩn bị thổi còi', skip: 'Bấm để bỏ qua ▸', gk: 'Thủ môn',
-    tipTap: 'Mẹo: có thể đọc cả đáp án, hoặc chỉ đọc chữ cái A, B, C, D.', turn: 'Lượt của', shoots: 'sút', keeps: 'giữ gôn',
+    intro: 'Cảnh dẫn trước khi sút', welcome: 'Chào mừng đến sân vận động JULY', shootout: 'Loạt sút luân lưu', keeperSet: 'Thủ môn sẵn sàng trên vạch gôn', takerSet: 'Đặt bóng lên chấm phạt đền, cách khung thành 11 m', refSet: 'Trọng tài chuẩn bị thổi còi', gk: 'Thủ môn',
+    turn: 'Lượt của', shoots: 'sút', keeps: 'giữ gôn',
   },
   en: {
     title: '3D Penalty Shootout', sub: 'Answer right to score and to save!',
     keeper: 'Goalkeeper', shooter: 'Shooter', duel: 'Face-off',
     keeperHow: 'Strike a pose with your body to dive into the right answer zone. Arms up: top row · arms down: bottom row · lean: left / right. Hold still to lock in.',
-    shooterHow: 'Say the answer out loud to aim your shot. The right zone is a goal, any other the keeper saves. Open your hand to turn the view, make a fist to hold it.',
-    duelHow: 'Two teams take turns: one says an answer to shoot, the other poses to block. A goal needs the right answer and a keeper who dives elsewhere!',
+    shooterHow: 'Strike a pose over the answer zone to aim your shot and hold still to lock in. The right zone is a goal, any other the keeper saves.',
+    duelHow: 'Two teams take turns to shoot: pose over an answer zone and hold still to lock in. The right zone is a goal, any other the keeper saves!',
     striker: 'Shooter', keeperPick: 'Goalkeeper', kit: 'Keeper kit', start: 'Kick off', again: 'Play again', q: 'Q', round: 'Kick',
     save: 'SAVED!', goal: 'GOAL!', conceded: 'CONCEDED', miss: "TIME'S UP", blocked: 'BLOCKED!', saved: 'SAVED!', rightWas: 'Right answer',
     saves: 'Saves', goals: 'Goals', score: 'Correct', win: 'Winner!', draw: "It's a draw!", done: 'Full time!',
     noq: 'There are no questions to play yet.', skipped: 'questions skipped (not playable here)',
-    listening: 'Listening… say your answer', heard: 'Heard', micOff: 'No microphone: tap an answer zone',
-    camOn: 'The camera is watching you', camWait: 'Starting the camera…', camOff: 'No camera: use arrow keys or the mouse',
+    camOn: 'The camera is watching you', camWait: 'Starting the camera…', camOff: 'No camera yet: allow the camera to play', camStart: 'The match starts by itself when the camera is ready', camFull: 'Full time! The camera has recorded your result.',
     standBack: 'Step back so your upper body shows', hold: 'Hold still to lock in',
-    teamA: 'Team A', teamB: 'Team B', settings: 'Settings', mode: 'Mode', rounds: 'Kicks', time: 'Time per question', lang: 'Speech language', auto: 'Match the class',
-    orbit: 'Turn the view with your hand', on: 'On', off: 'Off', names: 'Team names', sound: 'Sound', kitName: { green: 'Green', orange: 'Orange', purple: 'Purple', pink: 'Pink' },
+    teamA: 'Team A', teamB: 'Team B', settings: 'Settings', mode: 'Mode', rounds: 'Kicks', time: 'Time per question',
+    on: 'On', off: 'Off', names: 'Team names', sound: 'Sound', kitName: { green: 'Green', orange: 'Orange', purple: 'Purple', pink: 'Pink' },
     replay: 'HIGHLIGHT', replayTag: 'REPLAY', slowmo: 'Slow motion', goalOf: 'Goal by', saveOf: 'Great save by', replayOpt: 'Replay the goals',
-    intro: 'Scene before each kick', welcome: 'Welcome to the JULY stadium', shootout: 'Penalty shootout', keeperSet: 'The keeper is set on his line', takerSet: 'The ball goes on the penalty spot, 11 m from goal', refSet: 'The referee raises the whistle', skip: 'Tap to skip ▸', gk: 'Goalkeeper',
-    tipTap: 'Tip: say the whole answer, or just its letter: A, B, C, D.', turn: 'Turn:', shoots: 'shoots', keeps: 'keeps goal',
+    intro: 'Scene before each kick', welcome: 'Welcome to the JULY stadium', shootout: 'Penalty shootout', keeperSet: 'The keeper is set on his line', takerSet: 'The ball goes on the penalty spot, 11 m from goal', refSet: 'The referee raises the whistle', gk: 'Goalkeeper',
+    turn: 'Turn:', shoots: 'shoots', keeps: 'keeps goal',
   },
 };
 
@@ -75,9 +73,6 @@ export function createView(root, hooks) {
   let introKey = ''; let replayKey = ''; let sel = null; // what the start card has chosen (mode, striker, keeper, kit)
 
   el.mute.addEventListener('click', () => hooks.onMute());
-  el.tiles.addEventListener('click', (e) => { const c = e.target.closest && e.target.closest('.tile'); if (c) hooks.onTap(Number(c.dataset.i)); });
-  el.tiles.addEventListener('pointermove', (e) => { const c = e.target.closest && e.target.closest('.tile'); hooks.onHover(c ? Number(c.dataset.i) : -1); });
-  el.tiles.addEventListener('pointerleave', () => hooks.onHover(-1));
 
   const modeName = (m) => S[m];
   const teamName = (g, i) => (i === 0 ? g.opts.nameA : g.opts.nameB);
@@ -122,7 +117,7 @@ export function createView(root, hooks) {
     else if (stage === 2) { no = c.shooter.number; name = c.shooter.name; sub = (c.team ? c.team + ' · ' : '') + S.takerSet; color = c.shooter.kit.main; }
     else { no = '🔔'; name = S.refSet; sub = S.round + ' ' + (g.k + 1) + '/' + g.kicks; color = '#e8c547'; }
     el.intro.className = 'intro on';
-    el.intro.innerHTML = `<div class="cap" style="--c:${color}"><span class="no">${no}</span><div><b>${esc(name)}</b><small>${esc(sub)}</small></div></div><div class="skip">${S.skip}</div>`;
+    el.intro.innerHTML = `<div class="cap" style="--c:${color}"><span class="no">${no}</span><div><b>${esc(name)}</b><small>${esc(sub)}</small></div></div>`;
   }
 
   function who(g) {
@@ -141,7 +136,7 @@ export function createView(root, hooks) {
     const c = ui.cast; const star = g.mode === 'keeper' ? c.keeper : c.shooter; const word = star.cheer[ui.locale === 'en' ? 'en' : 'vi'];
     const who = g.mode === 'keeper' ? S.saveOf : S.goalOf;
     el.replay.className = 'replay on';
-    el.replay.innerHTML = `<div class="wipe"></div><div class="badge"><i></i>${S.replayTag}</div><div class="hl"><b>${S.replay}</b><span>${who} <em>${esc(star.name)}</em> · ${S.slowmo} ×0.4</span></div>` + (g.t > 2.6 ? `<div class="cheer" style="--a:${star.cheer.a};--b:${star.cheer.b}">${esc(word)}</div>` : '') + `<div class="skip">${S.skip}</div>`;
+    el.replay.innerHTML = `<div class="wipe"></div><div class="badge"><i></i>${S.replayTag}</div><div class="hl"><b>${S.replay}</b><span>${who} <em>${esc(star.name)}</em> · ${S.slowmo} ×0.4</span></div>` + (g.t > 2.6 ? `<div class="cheer" style="--a:${star.cheer.a};--b:${star.cheer.b}">${esc(word)}</div>` : '');
   }
 
   function verdict(g, ui) {
@@ -163,9 +158,7 @@ export function createView(root, hooks) {
 
   function chips(g, ui) {
     const parts = [];
-    const needMic = g.mode !== 'keeper'; const needCam = g.mode !== 'shooter' || ui.orbitOn;
-    if (g.phase === 'ask' && needMic) parts.push(ui.mic.state === 'off' ? `<span class="chip warn">🎤 ${S.micOff}</span>` : `<span class="chip on">🎤 ${ui.mic.heard ? S.heard + ': <b>' + esc(ui.mic.heard) + '</b>' : S.listening}</span>`);
-    if (g.phase === 'ask' && g.mode !== 'shooter') parts.push(ui.cam === 'on' ? (ui.zone >= 0 ? '<span class="chip on">📷 ' + (g.hold.zone >= 0 && g.hold.t > 0 ? S.hold : S.camOn) + '</span>' : `<span class="chip warn">📷 ${S.standBack}</span>`) : ui.cam === 'loading' ? `<span class="chip">📷 ${S.camWait}</span>` : `<span class="chip warn">📷 ${S.camOff}</span>`);
+    if (g.phase === 'ask') parts.push(ui.cam === 'on' ? (ui.zone >= 0 ? '<span class="chip on">📷 ' + (g.hold.zone >= 0 && g.hold.t > 0 ? S.hold : S.camOn) + '</span>' : `<span class="chip warn">📷 ${S.standBack}</span>`) : ui.cam === 'loading' ? `<span class="chip">📷 ${S.camWait}</span>` : `<span class="chip warn">📷 ${S.camOff}</span>`);
     const key = parts.join('');
     if (key !== chipsKey) { chipsKey = key; el.chips.innerHTML = key; }
   }
@@ -181,11 +174,15 @@ export function createView(root, hooks) {
   }
 
   function overlay(g, ui) {
-    const key = g.phase === 'ready' ? ['r', ui.nq, ui.skipped, ui.locale, JSON.stringify(ui.sel), ui.mode].join(':') : g.phase === 'over' ? ['o', g.right, g.kicks, g.scores.join('-'), g.winner, g.mode].join(':') : '';
+    const key = g.phase === 'ready' ? ['r', ui.nq, ui.skipped, ui.locale, JSON.stringify(ui.sel), ui.mode, ui.mode === 'setup' ? '' : ui.cam].join(':') : g.phase === 'over' ? ['o', g.right, g.kicks, g.scores.join('-'), g.winner, g.mode].join(':') : '';
     if (key === overlayKey) return; overlayKey = key;
     if (!key) { el.overlay.className = 'overlay'; el.overlay.innerHTML = ''; return; }
     el.overlay.className = g.phase === 'ready' ? 'overlay on ready' : 'overlay on';
-    if (g.phase === 'ready') {
+    if (g.phase === 'ready' && ui.mode !== 'setup') {
+      // playing: nothing to click, the match starts by itself once the camera sees
+      const camLine = ui.cam === 'on' ? S.camStart : ui.cam === 'loading' ? S.camWait : S.camOff;
+      el.overlay.innerHTML = '<div class="card start"><div class="col"><h1>⚽ ' + S.title + '</h1>' + (ui.nq ? '<p class="how">' + S[ui.sel.mode + 'How'] + '</p><p class="hint">📷 ' + camLine + '</p>' : '<p>' + S.noq + '</p>') + '</div></div>';
+    } else if (g.phase === 'ready') {
       const s = ui.sel; const how = S[s.mode + 'How'];
       const chars = (role, cur) => CHARACTERS.map((c) => `<button type="button" class="pick${c.id === cur ? ' sel' : ''}" data-role="${role}" data-id="${c.id}" title="${esc(c.hint)}">${avatar(c, role, s.kit)}<em>${esc(c.name)}</em></button>`).join('');
       const kits = KIT_IDS.map((k) => `<button type="button" class="kit${k === s.kit ? ' sel' : ''}" data-kit="${k}" style="--c:${KEEPER_KITS[k].main}" title="${S.kitName[k]}"></button>`).join('');
@@ -207,8 +204,8 @@ export function createView(root, hooks) {
       let head = S.done; let line = '';
       if (g.mode === 'duel') { head = g.winner < 0 ? S.draw : `${esc(teamName(g, g.winner))} · ${S.win}`; line = `${esc(g.opts.nameA)} ${g.scores[0]} – ${g.scores[1]} ${esc(g.opts.nameB)}`; }
       else line = (g.mode === 'keeper' ? S.saves : S.goals) + ' ' + g.good + '/' + g.kicks;
-      el.overlay.innerHTML = `<div class="card"><h1>${head}</h1><div class="stars">${'★'.repeat(stars)}<s>${'★'.repeat(3 - stars)}</s></div><p class="big">${line}</p><p>${S.score} ${g.right}/${g.kicks}</p><button class="go" type="button">${S.again}</button></div>`;
-      el.overlay.querySelector('.go').addEventListener('click', () => hooks.onReplay());
+      el.overlay.innerHTML = `<div class="card"><h1>${head}</h1><div class="stars">${'★'.repeat(stars)}<s>${'★'.repeat(3 - stars)}</s></div><p class="big">${line}</p><p>${S.score} ${g.right}/${g.kicks}</p>${ui.mode === 'setup' ? `<button class="go" type="button">${S.again}</button>` : ''}</div>`;
+      const again = el.overlay.querySelector('.go'); if (again) again.addEventListener('click', () => hooks.onReplay());
     }
   }
 
@@ -221,15 +218,13 @@ export function createView(root, hooks) {
 ${seg('mode', MODES, o.mode, (v) => modeName(v), S.mode)}
 ${seg('rounds', [3, 5, 8, 10], o.rounds, (v) => v, S.rounds)}
 ${seg('seconds', [10, 15, 25], o.seconds, (v) => v + 's', S.time)}
-${seg('lang', LANGS, o.lang, (v) => (v === 'auto' ? S.auto : v === 'vi-VN' ? 'Tiếng Việt' : 'English'), S.lang)}
-${seg('orbit', [true, false], o.orbit, (v) => (v ? S.on : S.off), S.orbit)}
 ${seg('intro', [true, false], o.intro, (v) => (v ? S.on : S.off), S.intro)}
 ${seg('replay', [true, false], o.replay, (v) => (v ? S.on : S.off), S.replayOpt)}
 <div class="row"><label>${S.striker}</label>${CHARACTERS.map((c) => `<button type="button" class="mini${c.id === o.striker ? ' sel' : ''}" data-k="striker" data-v="${c.id}" title="${esc(c.name)}">${avatar(c, 'striker')}</button>`).join('')}</div>
 <div class="row"><label>${S.keeperPick}</label>${CHARACTERS.map((c) => `<button type="button" class="mini${c.id === o.keeper ? ' sel' : ''}" data-k="keeper" data-v="${c.id}" title="${esc(c.name)}">${avatar(c, 'keeper', o.kit)}</button>`).join('')}</div>
 <div class="row"><label>${S.kit}</label>${KIT_IDS.map((k) => `<button type="button" class="kit${k === o.kit ? ' sel' : ''}" data-k="kit" data-v="${k}" style="--c:${KEEPER_KITS[k].main}" title="${S.kitName[k]}"></button>`).join('')}</div>
 <div class="row"><label>${S.names}</label><input data-name="nameA" maxlength="16" value="${esc(o.nameA)}"><input data-name="nameB" maxlength="16" value="${esc(o.nameB)}"></div>`;
-    el.settings.querySelectorAll('button[data-k]').forEach((b) => b.addEventListener('click', () => { const k = b.dataset.k; let v = b.dataset.v; if (k === 'rounds' || k === 'seconds') v = Number(v); if (k === 'orbit' || k === 'intro' || k === 'replay') v = v === 'true'; hooks.onOptions({ ...o, [k]: v }); }));
+    el.settings.querySelectorAll('button[data-k]').forEach((b) => b.addEventListener('click', () => { const k = b.dataset.k; let v = b.dataset.v; if (k === 'rounds' || k === 'seconds') v = Number(v); if (k === 'intro' || k === 'replay') v = v === 'true'; hooks.onOptions({ ...o, [k]: v }); }));
     el.settings.querySelectorAll('input[data-name]').forEach((i) => i.addEventListener('change', () => hooks.onOptions({ ...o, [i.dataset.name]: i.value })));
   }
 
@@ -245,21 +240,21 @@ ${seg('replay', [true, false], o.replay, (v) => (v ? S.on : S.off), S.replayOpt)
       const pos = (r.x - w / 2).toFixed(0) + ',' + (cy - h / 2).toFixed(0) + ',' + w.toFixed(0) + ',' + h.toFixed(0);
       if (pos !== t.dataset.pos) { t.dataset.pos = pos; t.style.cssText = `transform:translate(${r.x - w / 2}px,${cy - h / 2}px);width:${w}px;height:${h}px;font-size:${n >= 5 ? 15 : 17}px`; }
       let cls = 'tile';
-      if (g.phase === 'ask') { if (ui.hot === i) cls += ' hot'; if (g.mode !== 'shooter' && ui.zone === i) cls += ' mine'; if (g.mode === 'keeper' && g.hold.zone === i && g.hold.t > 0) cls += ' locking'; }
+      if (g.phase === 'ask') { if (ui.zone === i) cls += ' mine'; if (g.hold.zone === i && g.hold.t > 0) cls += ' locking'; }
       else { cls += ' dim'; if (i === k.correct && (g.phase === 'result' || g.t > T.FLIGHT - 0.2)) cls += ' good'; else if (i === k.shotZone && k.shotZone !== k.correct && g.phase === 'result') cls += ' bad'; }
       if (cls !== t.dataset.cls) { t.dataset.cls = cls; t.className = cls; }
-      if (g.mode === 'keeper' && g.phase === 'ask') { const f = g.hold.zone === i ? Math.min(1, g.hold.t / T.HOLD) : 0; t.style.setProperty('--fill', (f * 360).toFixed(0) + 'deg'); }
+      if (g.phase === 'ask') { const f = g.hold.zone === i ? Math.min(1, g.hold.t / T.HOLD) : 0; t.style.setProperty('--fill', (f * 360).toFixed(0) + 'deg'); }
     });
   }
 
   return {
     setLocale(l) { S = STR[l] || STR.vi; hudKey = overlayKey = settingsKey = chipsKey = verdictKey = whoKey = introKey = replayKey = ''; kickKey = ''; el.mute.textContent = ''; },
-    /** One frame of UI. ui: {mic, cam, zone, hot, pose, sel, opts, mode, locale, nq, skipped, orbitOn, sound}. */
+    /** One frame of UI. ui: {cam, zone, pose, sel, opts, mode, locale, nq, skipped, sound}. */
     frame(g, ui, rects) {
       root.classList.toggle('setup', ui.mode === 'setup');
       hud(g); tilesFrame(g, ui, rects); verdict(g, ui); who(g); intro(g, ui); replay(g, ui); chips(g, ui); overlay(g, ui); settings(g, ui);
       el.mute.textContent = ui.sound ? '🔊' : '🔇';
-      const showPip = g.phase !== 'ready' && ui.cam !== 'off' && g.mode !== 'shooter' || ui.cam === 'on';
+      const showPip = ui.cam !== 'off' && (g.phase !== 'ready' || ui.cam === 'on');
       el.pip.className = 'pip' + (showPip ? ' on' : ''); skeleton(ui);
     },
     avatar,
